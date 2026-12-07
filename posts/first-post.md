@@ -16,7 +16,24 @@ This blog post will answer three main questions:
 2. Why do different characters consume different amounts of memory?
 3. How do cybercriminals exploit look-alike characters (homoglyphs) to execute deceptive domain spoofing attacks, and how can these attacks be identified?
 
+## Experiment and Exploration: Byte Sizes and Homoglyphs
+
+To explore how characters are stored and how look-alike characters can deceive users, I inspected sample characters and domain examples in my browser and text editor using UTF-8 encoding. I checked standard ASCII characters, accented or non-Latin characters, emojis, and look-alike characters (homoglyphs) that resemble standard Latin letters.
+
+|Example / Character | Type / Script | UTF-8 Bytes | What I Noticed | 
+| :--- | :--- | :--- | :---
+| `A` | Basic Latin (ASCII) | 1 Byte | Uses a single byte, matching standard ASCII encoding. |
+| `é` | Latin Extended | 2 Bytes | Requires an extra byte beyond basic ASCII because it is outside the 0-127 range. |
+| `a` (Cyrillic Small Letter A) | Cyrillic | 2 bytes | Looks nearly identical to Latin `a` in many fonts, but has a different code point and byte sequence. |
+| `🔒` | Emoji | 4 bytes | Takes four bytes in UTF-8, much larger than standard text characters. | 
+
+### Why the Results Came Out This Way 
+
+UTF-8 is a variable-length encoding: common ASCII characters fit in **1 byte** so English text stays compact, while characters outside ASCII **2 to 4 bytes** depending on their Unicode code point. The main pattern with homoglyphs is that visual appearance in a font does not mean the underlying data is the same. An attacker can swap in a look-alike character from another script, such as a Cyrillic letters that looks like a Latin letter, so a link or name looks familiar to a human reader while actually representing a different character to the computer. Since computers rely on numerical code points rather than visual shapes , look-alike domains can be detected by inspecting the underlying encoding behind the text. Modern web browsers and security tools convert internationalized domain names into Punycode (which begins with `xn--`) and flag mixed scripts, such as combining Cyrillic and Latin characters in the same web address, so users can spot suspicious links before entering sensitive information. 
 ## References 
 1. Dhingra, S. (2026, July 28). Same look, different code: The technical reality behind homoglyph attacks. Kratikal Blogs. https://kratikal.com/blog/same-look-different-code-homoglyph-attacks/
 2. Khalil, M. (2025, November). What is a homoglyph attack? Unicode spoofing in 2026. DeepStrike. https://deepstrike.io/blog/what-is-a-homoglyph-attack
 3. Invicti. (n.d.). HTTP spoofing (IDN homograph attacks). Invicti Learn. Retrieved November 8, 2026, from https://www.invicti.com/learn/mitm-https-spoofing-idn-homograph-attack
+4. Node.js. (n.d.). Punycode. Node.Js V26.14.0 Documentation. Retrieved December 6, 2026, from https://nodejs.org/api/punycode.html
+5. UTF-8 and Unicode standards. (2024). Utf8.Com. https://www.utf8.com/
+6. Homoglyph - fontfabricTM. (2026, September 15). FontfabricTM. https://www.fontfabric.com/typography-terms/homoglyph/
